@@ -1,0 +1,23 @@
+name: Supabase keep-alive
+
+# Reads one row from the undang Supabase project every 3 days so the
+# free plan doesn't pause it for inactivity. Needs two repo secrets:
+# SUPABASE_URL and SUPABASE_ANON_KEY.
+on:
+  schedule:
+    - cron: "0 1 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase
+        run: |
+          curl -fsS "$SUPABASE_URL/rest/v1/plans?select=*&limit=1" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY" > /dev/null
+          echo "Supabase responded OK"
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
